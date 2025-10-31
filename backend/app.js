@@ -27,10 +27,23 @@ app.post("/api/genres", (req, res) => {
   res.status(201).send(genre);
 });
 
-app.put("/api/genres", (req, res) => {
-  const genre = genres.find((genre) => genre.id === req.params.id);
+app.put("/api/genres/:id", (req, res) => {
+  const genre = genres.find((genre) => genre.id === parseInt(req.params.id));
+  if (!genre) return res.status(404).send("Genre not found.");
 
-  genres.genre = req.body.genre;
+  genre.genre = req.body.genre;
+  res.send(genre);
+});
+
+app.delete("/api/genres/:id", (req, res) => {
+  const genre = genres.find((genre) => genre.id === parseInt(req.params.id));
+  if (!genre) {
+    return res.status(404).send("Genre not found.");
+  }
+
+  const index = genres.indexOf(genre);
+  genres.splice(index, 1);
+
   res.send(genre);
 });
 
