@@ -1,6 +1,10 @@
 const express = require("express");
 const app = express();
+const Joi = require("joi");
+const courses = require("./routes/genres");
+
 app.use(express.json());
+app.use("/api/genres", genres);
 
 let genres = [
   { id: 1, genre: "Horror" },
@@ -8,43 +12,16 @@ let genres = [
   { id: 3, genre: "Comedy" },
 ];
 
+function validateGenre(genreObj) {
+  const schema = Joi.object({
+    genre: Joi.string().min(3).required(),
+  });
+
+  return schema.validate(genreObj);
+}
+
 app.get("/", (req, res) => {
-  res.send("Hello user!");
-});
-
-app.get("/api/genres", (req, res) => {
-  // endpoint: get all genres
-  res.send(genres);
-});
-
-app.post("/api/genres", (req, res) => {
-  const genre = {
-    id: genres.length + 1,
-    genre: req.body.genre,
-  };
-
-  genres.push(genre);
-  res.status(201).send(genre);
-});
-
-app.put("/api/genres/:id", (req, res) => {
-  const genre = genres.find((genre) => genre.id === parseInt(req.params.id));
-  if (!genre) return res.status(404).send("Genre not found.");
-
-  genre.genre = req.body.genre;
-  res.send(genre);
-});
-
-app.delete("/api/genres/:id", (req, res) => {
-  const genre = genres.find((genre) => genre.id === parseInt(req.params.id));
-  if (!genre) {
-    return res.status(404).send("Genre not found.");
-  }
-
-  const index = genres.indexOf(genre);
-  genres.splice(index, 1);
-
-  res.send(genre);
+  res.status(200).send("Hello user!");
 });
 
 const PORT = process.env.PORT || 3000;
